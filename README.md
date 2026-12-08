@@ -27,11 +27,28 @@ Travaux pratiques de la formation. Chaque TP se trouve dans son propre dossier :
 | [TP07](TP07-groupe-instances-autoscaling) | Groupe d'instances géré et autoscaling |
 | [TP08](TP08-test-de-charge) | Test de charge et auto-réparation |
 
+## Travaux pratiques – Réseau, stockage et supervision
+
+| TP | Sujet |
+|---|---|
+| [TP09](TP09-vpc-sous-reseaux) | VPC personnalisé et sous-réseaux |
+| [TP10](TP10-vm-privee-cloud-nat) | VM privée et Cloud NAT |
+| [TP11](TP11-equilibreur-de-charge) | Équilibreur de charge d'application externe |
+| [TP12](TP12-cloud-storage) | Cloud Storage : classes, versions et cycle de vie |
+| [TP13](TP13-disques-instantanes) | Disques persistants et instantanés |
+| [TP14](TP14-cloud-monitoring) | Cloud Monitoring : métriques, tableau de bord et alertes |
+| [TP15](TP15-cloud-logging) | Cloud Logging : journaux d'audit, pare-feu et export |
+
 ## Utiliser les corrections Terraform
 
 Les fichiers `main.tf` sont **cumulatifs** : celui d'un TP contient tout ce qui a été construit
-dans les TP précédents, plus les nouveautés du TP. On travaille donc dans **un seul dossier**
-dans Cloud Shell, et on y remplace `main.tf` à chaque TP.
+dans les TP précédents de la même série, plus les nouveautés du TP. On travaille donc dans
+**un dossier par série** dans Cloud Shell, et on y remplace `main.tf` à chaque TP :
+
+| Série | Dossier de travail |
+|---|---|
+| TP01 à TP08 (Compute Engine) | `~/tf-tp` |
+| TP09 à TP15 (réseau, stockage, supervision) | `~/tf-infra` |
 
 ```bash
 # Une seule fois
@@ -43,10 +60,17 @@ cp ~/savencia/TP01-creation-vm/main.tf .
 terraform init
 terraform plan  -var="project_id=inow-gcpform-sXX"
 terraform apply -var="project_id=inow-gcpform-sXX"
+
+# Serie suivante (a partir du TP09)
+mkdir -p ~/tf-infra && cd ~/tf-infra
+cp ~/savencia/TP09-vpc-sous-reseaux/main.tf .
+terraform init
 ```
+
+Pour mettre à jour le dépôt local : `cd ~/savencia && git pull`.
 
 Les ressources créées par Terraform portent le suffixe **`-tf`** : elles cohabitent avec celles
 créées dans la console sans conflit de nom.
 
-**Nettoyage :** `terraform destroy -var="project_id=inow-gcpform-sXX"` et suppression
-des ressources créées dans la console (voir TP08).
+**Nettoyage :** `terraform destroy -var="project_id=inow-gcpform-sXX"` dans chaque dossier
+de travail, et suppression des ressources créées dans la console (voir TP08 et TP15).

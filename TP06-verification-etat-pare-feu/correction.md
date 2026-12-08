@@ -2,21 +2,21 @@
 
 ## Console
 
-1. **Compute Engine > Vérifications d'état > Créer une vérification d'état** :
-   - Nom `hc-http`, champ d'application **Global**
-   - Protocole **HTTP**, port **80**, chemin **/**
-   - Intervalle **10 s**, délai avant expiration **5 s**
-   - Seuil sain **2**, seuil non sain **3**
-   - **Créer**
-2. **Réseau VPC > Pare-feu > Créer une règle de pare-feu** :
-   - Nom `allow-health-check`, réseau `default`
-   - Sens **Entrée**, action **Autoriser**
-   - Cibles **Tags cibles spécifiés** : `http-server`
-   - Filtre source **Plages IPv4** : `35.191.0.0/16`, `130.211.0.0/22`
-   - **Protocoles et ports spécifiés** : TCP `80`
-3. **Journaux** : **Activé**. Les journaux de pare-feu se consultent dans Logs Explorer.
+1. **Compute Engine > Health checks > Create a health check** :
+   - Name `hc-http`, Scope **Global**
+   - Protocol **HTTP**, Port **80**, Request path **/**
+   - Check interval **10 s**, Timeout **5 s**
+   - Healthy threshold **2**, Unhealthy threshold **3**
+   - **Create**
+2. **VPC network > Firewall > Create firewall rule** :
+   - Name `allow-health-check`, Network `default`
+   - Direction of traffic **Ingress**, Action on match **Allow**
+   - Targets **Specified target tags** : `http-server`
+   - Source filter **IPv4 ranges** : `35.191.0.0/16`, `130.211.0.0/22`
+   - **Specified protocols and ports** : TCP `80`
+3. **Logs** : **On**. Les journaux de pare-feu se consultent dans Logs Explorer.
    Ils sont facturés au volume : à n'activer que lorsque c'est utile.
-4. **Créer**.
+4. **Create**.
 
 Équivalent `gcloud` :
 

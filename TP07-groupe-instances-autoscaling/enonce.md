@@ -10,43 +10,46 @@
 
 | Élément | Attendu |
 |---|---|
-| Image | `img-nginx` à l'état « Prêt » |
+| Image | `img-nginx` à l'état **Ready** |
 | Modèle d'instance | `tpl-nginx-v1` (image `img-nginx`, étiquette `http-server`, IP externe éphémère) |
 | Vérification d'état | `hc-http` |
 | Règle de pare-feu | `allow-health-check` |
 | `vm-tp1` | arrêtée |
 
+> Les libellés de la console sont indiqués en anglais.
+
 ## Consignes
 
-1. Dans **Compute Engine > Groupes d'instances**, créez un **nouveau groupe d'instances géré (sans état)** :
+1. Dans **Compute Engine > Instance groups**, cliquez sur **Create instance group**,
+   puis choisissez **New managed instance group (stateless)** :
 
-   | Paramètre | Valeur |
+   | Champ | Valeur |
    |---|---|
-   | Nom | `mig-nginx` |
-   | Modèle d'instance | `tpl-nginx-v1` |
-   | Emplacement | Plusieurs zones, `europe-west1`, zones b, c et d |
-   | Forme de distribution cible | Équilibrée |
-   | Mode d'autoscaling | Activé : ajout et suppression d'instances |
-   | Nombre minimal / maximal d'instances | 1 / 3 |
-   | Signal d'autoscaling | Utilisation du processeur, cible 60 % |
-   | Période d'initialisation | 60 s |
-   | Auto-réparation | `hc-http`, délai initial 120 s |
-   | Mappage de port | `http` → 80 |
+   | Name | `mig-nginx` |
+   | Instance template | `tpl-nginx-v1` |
+   | Location | Multiple zones, région `europe-west1`, zones b, c et d |
+   | Target distribution shape | Balanced |
+   | Autoscaling mode | On: add and remove instances to the group |
+   | Minimum / Maximum number of instances | 1 / 3 |
+   | Autoscaling signals | CPU utilization, cible 60 % |
+   | Initialization period | 60 s |
+   | Autohealing | Health check `hc-http`, Initial delay 120 s |
+   | Port mapping | `http` → 80 |
 
-2. Parcourez sans les activer : les **contrôles de réduction**, les **planifications**,
-   l'**autoscaling prédictif** et la **règle de mise à jour**.
-3. Créez le groupe.
+2. Parcourez sans les activer : **Scale-in controls**, **Schedules**,
+   **Predictive autoscaling** et la politique de mise à jour (**Updates**).
+3. Cliquez sur **Create**.
 4. Vérifiez :
    - qu'une VM `mig-nginx-xxxx` apparaît et dans quelle zone ;
-   - que son état de santé passe à **Opérationnelle** ;
+   - que son état de santé passe à **Healthy** ;
    - que la page web s'affiche sur son IP externe ;
-   - l'onglet **Surveillance** du groupe.
+   - l'onglet **Monitoring** du groupe.
 
 ## Questions
 
-1. Différence entre groupe **géré**, géré **avec état** et **non géré** ?
+1. Différence entre groupe **géré**, géré **avec état** (stateful) et **non géré** (unmanaged) ?
 2. MIG **zonal** ou **régional** : lequel choisir en production, et pourquoi ?
 3. Que représentent le minimum et le maximum d'instances en termes de coût ?
 4. À quoi sert la **période d'initialisation** ?
-5. Quelle différence entre **autoscaling** et **auto-réparation** ?
+5. Quelle différence entre **autoscaling** et **auto-réparation** (autohealing) ?
 6. Comment changer le type de machine des VM du groupe ?

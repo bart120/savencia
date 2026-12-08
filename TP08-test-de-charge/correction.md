@@ -4,8 +4,8 @@
 
 ### Montée en charge
 
-1. **Groupes d'instances > `mig-nginx`** > onglet **Surveillance**.
-2. **Instances de VM** > **SSH** sur la VM `mig-nginx-xxxx` :
+1. **Instance groups > `mig-nginx`** > onglet **Monitoring**.
+2. **VM instances** > **SSH** sur la VM `mig-nginx-xxxx` :
 
    ```bash
    sudo apt-get install -y stress-ng
@@ -24,15 +24,15 @@
 ### Auto-réparation
 
 5. Après `sudo systemctl stop nginx`, la vérification d'état échoue : la VM passe à
-   **Défaillante** au bout d'environ 30 s (3 échecs × 10 s), puis elle est **recréée**
+   **Unhealthy** au bout d'environ 30 s (3 échecs × 10 s), puis elle est **recréée**
    (même nom, nouveau disque issu de l'image).
 6. Une VM supprimée à la main est **recréée** par le groupe en moins d'une minute.
 
 ### Nettoyage
 
-7. **Groupes d'instances** > `mig-nginx` > **Supprimer** (ses VM sont supprimées avec lui).
-8. **Instances de VM** > `vm-tp1` > **Supprimer** ;
-   **Réseau VPC > Adresses IP** > `ip-vm-tp1` > **Libérer l'adresse statique**.
+7. **Instance groups** > `mig-nginx` > **Delete** (ses VM sont supprimées avec lui).
+8. **VM instances** > `vm-tp1` > **Delete** ;
+   **VPC network > IP addresses** > `ip-vm-tp1` > **Release static address**.
 9. Terraform :
 
    ```bash
@@ -40,7 +40,7 @@
    terraform destroy -var="project_id=inow-gcpform-sXX"
    ```
 
-10. **Instances de VM** : la liste doit être vide.
+10. **VM instances** : la liste doit être vide.
 
 Équivalent `gcloud` du nettoyage :
 
@@ -62,7 +62,7 @@ gcloud compute instances list
 3. **VM en marche recréée.** La vérification d'état teste l'**application** (réponse HTTP sur
    le port 80), pas la VM. nginx arrêté = application en panne = VM remplacée.
 4. **Supprimer durablement une VM d'un groupe.** Réduire le minimum (ou la taille) du groupe,
-   ou utiliser **Supprimer les instances** depuis la page du groupe, qui réduit la taille
+   ou utiliser **Delete instance** depuis la page du groupe, qui réduit la taille
    cible en même temps. Ou supprimer le groupe entier.
 5. **Coût des ressources conservées.** Le modèle d'instance et la vérification d'état sont
    **gratuits**. L'image est facturée au stockage (quelques centimes par mois pour 10 Go).

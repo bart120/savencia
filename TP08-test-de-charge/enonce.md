@@ -9,13 +9,15 @@
 
 ## Prérequis
 
-- TP07 terminé : `mig-nginx` a une VM à l'état **Opérationnelle**
+- TP07 terminé : `mig-nginx` a une VM à l'état **Healthy**
+
+> Les libellés de la console sont indiqués en anglais.
 
 ## Consignes
 
 ### Montée en charge
 
-1. Ouvrez l'onglet **Surveillance** de `mig-nginx` dans un onglet du navigateur.
+1. Ouvrez l'onglet **Monitoring** de `mig-nginx` dans un onglet du navigateur.
 2. En SSH sur la VM du groupe, générez une charge CPU pendant 10 minutes :
 
    ```bash
@@ -34,14 +36,14 @@
 
 5. En SSH sur une VM du groupe, arrêtez nginx : `sudo systemctl stop nginx`.
    Observez l'état de santé puis le sort de la VM.
-6. Supprimez une VM du groupe depuis **Instances de VM**. Que se passe-t-il ?
+6. Supprimez une VM du groupe depuis **VM instances**. Que se passe-t-il ?
 
 ### Nettoyage
 
 7. Supprimez le groupe `mig-nginx`.
 8. Supprimez `vm-tp1` et libérez l'adresse statique `ip-vm-tp1`.
 9. Si vous avez utilisé Terraform : `terraform destroy`.
-10. Vérifiez dans **Instances de VM** qu'il ne reste aucune VM.
+10. Vérifiez dans **VM instances** qu'il ne reste aucune VM.
 
 ## Questions
 

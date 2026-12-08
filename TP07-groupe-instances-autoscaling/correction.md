@@ -2,24 +2,24 @@
 
 ## Console
 
-1. **Compute Engine > Groupes d'instances > Créer un groupe d'instances** >
-   **Nouveau groupe d'instances géré (sans état)**.
-2. Nom `mig-nginx`, modèle d'instance `tpl-nginx-v1`.
-3. **Emplacement** : **Plusieurs zones**, région `europe-west1`, zones `b`, `c`, `d` ;
-   forme de distribution cible **Équilibrée**.
+1. **Compute Engine > Instance groups > Create instance group** >
+   **New managed instance group (stateless)**.
+2. Name `mig-nginx`, Instance template `tpl-nginx-v1`.
+3. **Location** : **Multiple zones**, Region `europe-west1`, Zones `b`, `c`, `d` ;
+   Target distribution shape **Balanced**.
 4. **Autoscaling** :
-   - Mode **Activé : ajout et suppression d'instances au groupe**
-   - Minimum **1**, maximum **3**
-   - Cliquer sur le signal par défaut : **Utilisation du processeur**, cible **60 %**
-   - Période d'initialisation **60 s**
-5. **Auto-réparation** : vérification d'état `hc-http`, délai initial **120 s**.
-6. **Mappage de port** : **Ajouter un port** > nom `http`, port `80`.
-7. **Créer** (1 à 2 minutes).
+   - Autoscaling mode **On: add and remove instances to the group**
+   - Minimum number of instances **1**, Maximum **3**
+   - Cliquer sur le signal par défaut : **CPU utilization**, cible **60 %**
+   - Initialization period **60 s**
+5. **Autohealing** : Health check `hc-http`, Initial delay **120 s**.
+6. **Port mapping** : **Add port** > Port name `http`, Port number `80`.
+7. **Create** (1 à 2 minutes).
 8. Vérifications :
-   - **Groupes d'instances > `mig-nginx`** : une VM `mig-nginx-xxxx` dans l'une des 3 zones ;
-   - colonne **État** : **Opérationnelle** après environ 2 minutes ;
+   - **Instance groups > `mig-nginx`** : une VM `mig-nginx-xxxx` dans l'une des 3 zones ;
+   - colonne **Health status** : **Healthy** après environ 2 minutes ;
    - clic sur son **IP externe** : « Bonjour depuis vm-tp1 » ;
-   - onglet **Surveillance** : CPU, nombre d'instances.
+   - onglet **Monitoring** : CPU, nombre d'instances.
 
 Équivalent `gcloud` :
 
@@ -45,11 +45,11 @@ gcloud compute instance-groups managed set-autoscaling mig-nginx \
 
 | Symptôme | Cause probable | Correction |
 |---|---|---|
-| État « Défaillante », VM recréée en boucle | Règle `allow-health-check` absente, ou étiquette `http-server` absente du modèle | Corriger la règle ou créer `tpl-nginx-v2` |
-| « Défaillante » alors que la page s'affiche | Mauvais port ou chemin dans `hc-http` | Vérifier HTTP / 80 / `/` |
+| État **Unhealthy**, VM recréée en boucle | Règle `allow-health-check` absente, ou étiquette `http-server` absente du modèle | Corriger la règle ou créer `tpl-nginx-v2` |
+| **Unhealthy** alors que la page s'affiche | Mauvais port ou chemin dans `hc-http` | Vérifier HTTP / 80 / `/` |
 | Page vide ou 404 | nginx absent de l'image | Recréer l'image depuis une VM où nginx fonctionne |
-| Erreur de quota `CPUS` ou `IN_USE_ADDRESSES` | Quota régional atteint | Réduire le maximum ; voir **IAM et administration > Quotas** |
-| Pas d'IP externe sur les VM | IPv4 externe « Aucune » dans le modèle | Créer `tpl-nginx-v2` avec une IP éphémère |
+| Erreur de quota `CPUS` ou `IN_USE_ADDRESSES` | Quota régional atteint | Réduire le maximum ; voir **IAM & Admin > Quotas & System Limits** |
+| Pas d'IP externe sur les VM | External IPv4 address **None** dans le modèle | Créer `tpl-nginx-v2` avec une IP éphémère |
 
 ## Réponses aux questions
 
@@ -70,8 +70,8 @@ gcloud compute instance-groups managed set-autoscaling mig-nginx \
 5. **Autoscaling ou auto-réparation.** L'autoscaling ajuste le **nombre** de VM selon la
    charge. L'auto-réparation **remplace** une VM dont l'application ne répond plus à la
    vérification d'état.
-6. **Changer le type de machine.** Créer `tpl-nginx-v2` (**Créer un modèle similaire**),
-   puis **Groupes d'instances > `mig-nginx` > Mettre à jour les VM** et choisir le nouveau
+6. **Changer le type de machine.** Créer `tpl-nginx-v2` (**Create similar**),
+   puis **Instance groups > `mig-nginx` > Update VMs** et choisir le nouveau
    modèle. Le groupe remplace ses VM progressivement.
 
 ## Terraform
