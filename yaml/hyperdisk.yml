@@ -1,0 +1,84 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: hyperdisk-balanced-statique
+provisioner: pd.csi.storage.gke.io
+parameters:
+  type: hyperdisk-balanced
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-${DISQUE}
+spec:
+  storageClassName: hyperdisk-balanced-statique
+  capacity:
+    storage: ${TAILLE}
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    name: data-hyperdisk
+    namespace: app
+  csi:
+    driver: pd.csi.storage.gke.io
+    volumeHandle: projects/${PROJET}/zones/${ZONE}/disks/${DISQUE}
+    fsType: ext4
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: topology.gke.io/zone
+              operator: In
+              values:
+                - ${ZONE}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-hyperdisk
+  namespace: app
+spec:
+  storageClassName: hyperdisk-balanced-statique
+  volumeName: pv-${DISQUE}
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: ${TAILLE}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lecteur
+  namespace: app
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: lecteur
+  template:
+    metadata:
+      labels:
+        app: lecteur
+    spec:
+      nodeSelector:
+        cloud.google.com/machine-family: n4
+      containers:
+        - name: lecteur
+          image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data-hyperdisk
