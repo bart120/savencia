@@ -1,0 +1,54 @@
+# TP18 - Volume persistant
+# Usage : kubectl apply -f stockage.yaml
+# Un PersistentVolumeClaim de 1 Gio et un pod qui y ecrit l'heure toutes les 10 secondes.
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data
+  namespace: app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: writer
+  namespace: app
+spec:
+  replicas: 1
+  # Un disque ReadWriteOnce ne s'attache qu'a un noeud a la fois :
+  # on arrete l'ancien pod avant de demarrer le nouveau.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: writer
+  template:
+    metadata:
+      labels:
+        app: writer
+    spec:
+      containers:
+        - name: writer
+          image: busybox:1.36
+          command:
+            - /bin/sh
+            - -c
+            - while true; do echo "$(date) $(hostname)" >> /data/journal.txt; sleep 10; done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: data

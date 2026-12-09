@@ -1,0 +1,79 @@
+# TP17 - Deploiement declaratif
+# Usage : kubectl apply -f app.yaml
+# Cree dans l'espace de noms "app" : un Deployment, un Service interne et un autoscaler.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-yaml
+  namespace: app
+  labels:
+    app: hello-yaml
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hello-yaml
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: hello-yaml
+    spec:
+      containers:
+        - name: hello
+          image: us-docker.pkg.dev/google-samples/containers/gke/hello-app:1.0
+          ports:
+            - containerPort: 8080
+          # Indispensable pour l'autoscaler et pour le placement des pods
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          # Le pod ne recoit du trafic que lorsqu'il repond
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 5
+---
+# Service interne (ClusterIP) : joignable seulement depuis le cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-yaml
+  namespace: app
+spec:
+  type: ClusterIP
+  selector:
+    app: hello-yaml
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Autoscaler horizontal : de 2 a 5 pods, cible 50 % du CPU demande
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: hello-yaml
+  namespace: app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: hello-yaml
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50

@@ -7,6 +7,7 @@ Travaux pratiques de la formation. Chaque TP se trouve dans son propre dossier :
 | `enonce.md` | Objectifs et consignes du TP |
 | `correction.md` | Correction détaillée (console) et réponses aux questions |
 | `main.tf` | Correction Terraform |
+| `*.yaml` | Manifestes Kubernetes, appliqués avec `kubectl apply -f` |
 
 ## Votre environnement
 
@@ -39,6 +40,18 @@ Travaux pratiques de la formation. Chaque TP se trouve dans son propre dossier :
 | [TP14](TP14-cloud-monitoring) | Cloud Monitoring : métriques, tableau de bord et alertes |
 | [TP15](TP15-cloud-logging) | Cloud Logging : journaux d'audit, pare-feu et export |
 
+## Travaux pratiques – GKE, applications et données
+
+| TP | Sujet |
+|---|---|
+| [TP16](TP16-cluster-gke) | Créer un cluster GKE Standard |
+| [TP17](TP17-deploiement-gke) | Déployer une application sur GKE |
+| [TP18](TP18-stockage-pools-gke) | Stockage persistant et pools de nœuds |
+| [TP19](TP19-supervision-sauvegarde-gke) | Superviser et sauvegarder GKE |
+| [TP20](TP20-cloud-run) | Cloud Run : déployer un conteneur sans serveur |
+| [TP21](TP21-cloud-sql) | Cloud SQL et aperçu de BigQuery |
+| [TP22](TP22-etude-de-cas-gke) | Étude de cas : une application multi-services sur GKE |
+
 ## Utiliser les corrections Terraform
 
 Les fichiers `main.tf` sont **cumulatifs** : celui d'un TP contient tout ce qui a été construit
@@ -49,6 +62,9 @@ dans les TP précédents de la même série, plus les nouveautés du TP. On trav
 |---|---|
 | TP01 à TP08 (Compute Engine) | `~/tf-tp` |
 | TP09 à TP15 (réseau, stockage, supervision) | `~/tf-infra` |
+| TP16, TP18, TP19 (GKE) | `~/tf-gke` |
+| TP20 (Cloud Run) | `~/tf-run` |
+| TP21 (Cloud SQL) | `~/tf-sql` |
 
 ```bash
 # Une seule fois
@@ -73,4 +89,4 @@ Les ressources créées par Terraform portent le suffixe **`-tf`** : elles cohab
 créées dans la console sans conflit de nom.
 
 **Nettoyage :** `terraform destroy -var="project_id=inow-gcpform-sXX"` dans chaque dossier
-de travail, et suppression des ressources créées dans la console (voir TP08 et TP15).
+de travail, et suppression des ressources créées dans la console (voir TP08, TP15 et TP22).
